@@ -1,24 +1,11 @@
 import { useEffect, useState } from "react";
-import { intervalToMicroseconds } from "../data/intervals";
-import { CategoryTypes, SourceTypes } from "../gql/graphql";
 import { pick } from "../utils";
-import {
-  refreshWallpaperfromStore,
-  useWallpaper,
-  useWallpaperDispatch,
-  useWallpaperFetcher,
-} from "./WallpaperContext";
+import { useWallpaper } from "./WallpaperContext";
 import { getLocalImage } from "./local-image-store";
 
-export const WallpaperSurface = ({ tick }: {
-  tick: number;
-}) => {
-  const trigger = useWallpaperFetcher();
-  const triggerNoRefresh = useWallpaperFetcher(true);
+export const WallpaperSurface = () => {
   const wallpaper = useWallpaper();
   const [resolvedBackground, setResolvedBackground] = useState<string>(wallpaper.background || '');
-
-  const wallpaperDispatch = useWallpaperDispatch();
 
   // Effect to resolve local image references
   useEffect(() => {
@@ -39,41 +26,6 @@ export const WallpaperSurface = ({ tick }: {
 
     resolveLocalImage();
   }, [wallpaper.background]);
-
-  useEffect(() => {
-    if (wallpaper.changeEvery === "new_tab") {
-      refreshWallpaperfromStore(wallpaper, wallpaperDispatch);
-      triggerNoRefresh({
-        source: SourceTypes.Unsplash,
-        query: wallpaper.wallpaperCategory || "landscape",
-        category: CategoryTypes.Collection,
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    if (
-      wallpaper.changeEvery === "never" ||
-      wallpaper.wallpaperType !== "photography"
-    )
-      return;
-
-    const nextWallpaperChangeAt = parseInt(
-      localStorage.getItem("nextWallpaperChangeAt") || "0"
-    );
-
-    if (tick > nextWallpaperChangeAt) {
-      localStorage.setItem(
-        "nextWallpaperChangeAt",
-        (tick + intervalToMicroseconds[wallpaper.changeEvery]).toString()
-      );
-      trigger({
-        source: SourceTypes.Unsplash,
-        query: wallpaper.wallpaperCategory,
-        category: CategoryTypes.Collection,
-      });
-    }
-  }, [tick]);
 
   const wallpaperStyle = pick(wallpaper, [
     "backgroundImage",

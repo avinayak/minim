@@ -17,8 +17,6 @@ export function About() {
       <br />
       Weather Data by <a href="https://openweathermap.org/">OpenWeather</a>
       <br />
-      Backgrounds from <a href="https://unsplash.com/">Unsplash</a>
-      <br />
       <br />
       <br />
       <a href="https://ko-fi.com/S6S51GBT3" target="_blank">

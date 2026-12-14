@@ -4,7 +4,6 @@ import { WallpaperContextType } from "../../wallpaper/types";
 import {
   useWallpaper,
   useWallpaperDispatch,
-  useWallpaperFetcher,
 } from "../../wallpaper/WallpaperContext";
 import { saveLocalImage, cleanupOldImages } from "../../wallpaper/local-image-store";
 
@@ -13,7 +12,6 @@ export const LocalFileWallpaperPicker = {
     background: `linear-gradient(135deg, #e3f2fd 0%, #90caf9 25%, #42a5f5 50%, #1e88e5 75%, #0d47a1 100%)`,
     wallpaperType: "local_file" as const,
     fit: "cover" as const,
-    changeEvery: "never" as const,
     color: "white"
   } as WallpaperContextType,
   picker: () => {
@@ -136,18 +134,6 @@ export const LocalFileWallpaperPicker = {
             });
           }}
         />
-
-        {/* <button
-          onClick={() => {
-            trigger({
-              source: SourceTypes.Unsplash,
-              query: wallpaper.wallpaperCategory,
-              category: CategoryTypes.Collection,
-            });
-          }}
-        >
-          Refresh Wallpaper
-        </button> */}
       </>
     );
   },

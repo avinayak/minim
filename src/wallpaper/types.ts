@@ -3,9 +3,7 @@ export type WallpaperContextType = {
     textColor?: string;
     wallpaperCategory?: string;
     wallpaperType: WallpaperTypeType;
-    fetchStarted?: boolean;
     font?: string;
-    changeEvery?: "never" | "new_tab" | "daily" | "weekly" | "hour" | "minute";
     backgroundImage?: string;
     background?: string;
     blendMode?: string;
@@ -23,4 +21,4 @@ export type WallpaperActionType = {
     payload: WallpaperContextType;
 }
 
-export type WallpaperTypeType = "colors" | "gradients" | "photography" | "local_file";
+export type WallpaperTypeType = "colors" | "gradients" | "local_file";

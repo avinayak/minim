@@ -2,12 +2,6 @@ export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-export function addUnsplashScalingParams(url: string) {
-  const width = screen.width;
-  const height = screen.height;
-  return `${url.split("?")[0]}?fit=crop&w=${width}&h=${height}`;
-}
-
 export function omit(obj: any, keys: string[]) {
   const result = { ...obj };
   keys.forEach((key) => delete result[key]);
