@@ -35,41 +35,83 @@ body {
   color: white;
 }
 
-.settings {
-  //   /* From https://css.glass */
-  // background: rgba(255, 255, 255, 0.79);
-  // border-radius: 16px;
-  // box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  // backdrop-filter: blur(2.9px);
-  // -webkit-backdrop-filter: blur(10.9px);
-  // border: 1px solid rgba(255, 255, 255, 0.13);
+.settings { // <-- ВАЖНО: точка добавлена (если у вас ID, используйте #settings)
+  /* 1. НАДЕЖНЫЙ ФОН: сначала сплошной цвет, чтобы меню не исчезло, потом градиент */
+  background-color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
 
-  background-color: #ffffff;
-  border-radius: 0.6rem;
+  /* 2. РАЗМЫТИЕ с префиксами для кроссбраузерности (Safari, Chrome, Firefox) */
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+
+  border-radius: 20px;
+
+  /* 3. ЧЕТКИЕ ГРАНИЦЫ: чтобы меню не "растворялось" в фоне */
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-left: 1px solid rgba(255, 255, 255, 0.9);
+
+  /* 4. ТЕНИ: внешняя для отделения от фона + внутренняя для объема стекла */
+  box-shadow:
+    0 8px 32px 0 rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+
+  /* Геометрия и позиционирование */
   width: 430px;
   max-height: 90vh;
   right: 25px;
   top: 60px;
   float: left;
-  z-index: 100;
+  z-index: 1000; /* Увеличено, чтобы точно быть поверх всего */
   position: absolute;
-  box-shadow: -9px 12px 20px 1px rgb(0 0 0/30%);
+
+  /* Гарантируем видимость блока */
+  display: block;
+  visibility: visible;
+  opacity: 1;
+
   .settings-content {
     padding: 10px 28px 40px 28px;
     display: flex;
     flex-direction: column;
-    color: #000;
+    color: #1a1a1a; /* Темный цвет для хорошего контраста на стекле */
+    max-height: 80vh;
+    overflow-y: auto;
 
-    // max-height: 80vh;
-    // overflow: scroll;
+    /* Аккуратный полупрозрачный скроллбар, не ломающий стиль стекла */
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
+    &::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+    &::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.3); }
   }
+
   .settings-close-btn {
     padding-bottom: 28px;
     margin-right: 2px;
     background: transparent;
+    border: none;
+    cursor: pointer;
+    color: rgba(0, 0, 0, 0.6);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      color: #000;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
   }
+
   .divider {
-    border-bottom: 1px solid #bababa;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1); /* Мягкий, но видимый разделитель */
     margin: -30px 0px 12px 0px !important;
   }
 }
@@ -81,8 +123,17 @@ body {
   margin-bottom: 10px;
   padding: 4px 0px 12px 28px;
   cursor: grab;
-}
 
+  &:active {
+    cursor: grabbing;
+  }
+
+  // Делаем заголовок четко видимым
+  h2, h3, span, div {
+    color: #111;
+    font-weight: 600;
+  }
+}
 .rc-slider-track {
   background: #212529 !important;
 }
