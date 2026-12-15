@@ -1,8 +1,4 @@
 import { LabelledSelector } from "../components/LabelledSelector";
-import {
-  useWallpaper,
-  useWallpaperDispatch,
-} from "../wallpaper/WallpaperContext";
 import { widgetKeyMap } from "../widgets/Widget";
 import {
   useGridLayout,
