@@ -20,7 +20,14 @@ export const WallpaperSurface = () => {
           setResolvedBackground(wallpaper.background || '');
         }
       } else {
-        setResolvedBackground(wallpaper.background || '');
+        const background = wallpaper.background || '';
+        // Plain data URLs / paths need to be wrapped into url(...)
+        const isCssValue =
+          background.startsWith('url(') ||
+          background.includes('gradient(');
+        setResolvedBackground(
+          background && !isCssValue ? `url("${background}")` : background
+        );
       }
     };
 
