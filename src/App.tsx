@@ -1,19 +1,13 @@
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { GraphQLProvider } from "./GraphQLContext";
-import {
-  useWallpaper,
-  useWallpaperFetcher,
-  WallpaperProvider,
-} from "./wallpaper/WallpaperContext";
+import { WallpaperProvider } from "./wallpaper/WallpaperContext";
 import version from "./version.json";
 
 import { Settings } from "./Settings";
 import { WallpaperSurface } from "./wallpaper/WallpaperSurface";
 import { WidgetProvider } from "./widgets/GridLayoutContext";
-import { CategoryTypes, SourceTypes } from "./gql/graphql";
-import { mdiAlertDecagram, mdiCog, mdiFire, mdiShimmer } from "@mdi/js";
+import { mdiAlertDecagram, mdiCog, mdiFire } from "@mdi/js";
 import { BottomBarButton } from "./components/BottomBarButton";
-import { WallpaperInfoSpinner } from "./WallpaperInfoSpinner";
 import { WidgetGrid } from "./widgets/WIdgetGrid";
 
 export function App() {
@@ -54,21 +48,17 @@ export function App() {
                 settingsOpen={settingsOpen}
               />
               <div className="bottom">
-                <div className="bottom-left">
-                  <WallpaperInfoSpinner />
-                </div>
                 <div className="bottom-right">
                   {/* <ChangeLogButton /> */}
                   <SettingsButton
                     setSettingsOpen={setSettingsOpen}
                     settingsOpen={settingsOpen}
                   />
-                  <RefreshWallpaperButton />
                   {/* <ResetAppButton /> */}
                 </div>
               </div>
             </div>
-            <WallpaperSurface tick={tick} />
+            <WallpaperSurface />
           </WidgetProvider>
         </WallpaperProvider>
       </GraphQLProvider>
@@ -91,25 +81,6 @@ export const SettingsButton = ({
     icon={mdiCog}
   />
 );
-
-export const RefreshWallpaperButton = () => {
-  const trigger = useWallpaperFetcher();
-  const { fetchStarted, wallpaperCategory, wallpaperType } = useWallpaper();
-  return wallpaperType === "photography" ? (
-    <BottomBarButton
-      disabled={fetchStarted}
-      onClick={() => {
-        trigger({
-          source: SourceTypes.Unsplash,
-          query: wallpaperCategory,
-          category: CategoryTypes.Collection,
-        });
-      }}
-      tooltip="Refresh Wallpaper"
-      icon={mdiShimmer}
-    />
-  ) : null;
-};
 
 export const ResetAppButton = () => {
   return (

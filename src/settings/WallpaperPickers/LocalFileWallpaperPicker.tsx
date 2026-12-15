@@ -4,16 +4,51 @@ import { WallpaperContextType } from "../../wallpaper/types";
 import {
   useWallpaper,
   useWallpaperDispatch,
-  useWallpaperFetcher,
 } from "../../wallpaper/WallpaperContext";
-import { saveLocalImage, cleanupOldImages } from "../../wallpaper/local-image-store";
+const MAX_INLINE_SIZE = 3 * 1024 * 1024; // 3MB
+const MAX_IMAGE_DIMENSION = 2560;
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function compressDataUrl(dataUrl: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(
+        1,
+        MAX_IMAGE_DIMENSION / Math.max(img.width, img.height)
+      );
+      const width = Math.round(img.width * scale);
+      const height = Math.round(img.height * scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("Canvas is not supported"));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => reject(new Error("Failed to load image"));
+    img.src = dataUrl;
+  });
+}
 
 export const LocalFileWallpaperPicker = {
   initialWallpaper: {
     background: `linear-gradient(135deg, #e3f2fd 0%, #90caf9 25%, #42a5f5 50%, #1e88e5 75%, #0d47a1 100%)`,
     wallpaperType: "local_file" as const,
     fit: "cover" as const,
-    changeEvery: "never" as const,
     color: "white"
   } as WallpaperContextType,
   picker: () => {
@@ -43,27 +78,38 @@ export const LocalFileWallpaperPicker = {
         return;
       }
 
-
       try {
-        // Store the image in IndexedDB and get the image ID
-        const imageId = await saveLocalImage(file);
-        
-        // Clean up old images to prevent storage bloat
-        await cleanupOldImages();
-        
-        // Update wallpaper with the image ID reference
+        let dataUrl = await readFileAsDataUrl(file);
+
+        // Keep the image small enough to fit into localStorage
+        if (file.size > MAX_INLINE_SIZE) {
+          dataUrl = await compressDataUrl(dataUrl);
+        }
+
+        const payload = {
+          ...wallpaper,
+          background: dataUrl,
+          wallpaperType: "local_file" as const,
+          meta: { filename: file.name },
+        };
+
+        // Verify the wallpaper fits into localStorage before applying it
+        try {
+          localStorage.setItem("wallpaper", JSON.stringify(payload));
+        } catch (storageError) {
+          console.error('Error saving image to localStorage:', storageError);
+          alert('Image is too large to save. Please select a smaller image.');
+          return;
+        }
+
         wallpaperDispatch({
           type: "UPDATE_WALLPAPER",
-          payload: {
-            ...wallpaper,
-            background: `local_image:${imageId}`,
-            wallpaperType: "local_file",
-          },
+          payload,
         });
       } catch (error) {
         console.error('Error saving image:', error);
         alert('Error saving image. Please try a smaller image file.');
-      } 
+      }
     };
 
     return (
@@ -122,6 +168,12 @@ export const LocalFileWallpaperPicker = {
           </div>
         </div>
 
+        {wallpaper.meta?.filename && (
+          <div style={{ marginBottom: '12px', fontSize: '12px', color: '#666' }}>
+            Selected: {wallpaper.meta.filename}
+          </div>
+        )}
+
         <LabelledSelector
           label="Fit"
           value={wallpaper.fit || "cover"}
@@ -136,18 +188,6 @@ export const LocalFileWallpaperPicker = {
             });
           }}
         />
-
-        {/* <button
-          onClick={() => {
-            trigger({
-              source: SourceTypes.Unsplash,
-              query: wallpaper.wallpaperCategory,
-              category: CategoryTypes.Collection,
-            });
-          }}
-        >
-          Refresh Wallpaper
-        </button> */}
       </>
     );
   },
